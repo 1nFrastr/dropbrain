@@ -719,6 +719,12 @@
   overflow-wrap: anywhere;
 }
 
+html.info-modal-open,
+html.info-modal-open body {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
 .info-modal-backdrop {
   position: fixed;
   inset: 0;
@@ -727,6 +733,8 @@
   padding: 0;
   margin: 0;
   background: var(--backdrop);
+  overscroll-behavior: none;
+  touch-action: none;
 }
 
 .info-modal {
@@ -737,7 +745,9 @@
   transform: translate(-50%, -50%);
   width: min(640px, calc(100% - 2rem));
   max-height: min(88vh, 760px);
+  min-width: 0;
   overflow: auto;
+  overscroll-behavior: contain;
 }
 
 .quiz-info-dialog {
@@ -749,6 +759,8 @@
   box-shadow: var(--shadow);
   display: grid;
   gap: 0.9rem;
+  min-width: 0;
+  overflow-x: clip;
 }
 
 .quiz-info-dialog-head {
@@ -851,6 +863,24 @@
 
 .quiz-info-preview {
   max-height: 280px;
+  min-width: 0;
+  overscroll-behavior: contain;
+}
+
+.source-preview-body.quiz-info-preview .chat-md {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.source-preview-body.quiz-info-preview .chat-md pre {
+  max-width: 100%;
+}
+
+.source-preview-body.quiz-info-preview .chat-md table {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
 }
 
 .quiz-info-foot {

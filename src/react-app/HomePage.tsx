@@ -56,6 +56,30 @@ import { isSampleQuizId, seedSampleQuizzesForNewUser } from "./sampleQuizzes";
 type GenPhase = "idle" | "fetching" | "writing" | "done";
 type UrlPreview = CreateSourceResponse & { markdown: string };
 
+function canScrollY(node: HTMLElement, delta: number): boolean {
+  if (node.scrollHeight <= node.clientHeight) return false;
+  const style = getComputedStyle(node);
+  if (!/(auto|scroll|overlay)/.test(style.overflowY)) return false;
+  const { scrollTop, scrollHeight, clientHeight } = node;
+  if (delta < 0) return scrollTop > 0;
+  if (delta > 0) return scrollTop + clientHeight < scrollHeight - 1;
+  return false;
+}
+
+function absorbInfoModalWheel(event: React.WheelEvent<HTMLDivElement>) {
+  const modal = event.currentTarget;
+  let node = event.target instanceof Element ? event.target : null;
+  while (node && modal.contains(node)) {
+    if (node instanceof HTMLElement && canScrollY(node, event.deltaY)) return;
+    node = node.parentElement;
+  }
+  event.preventDefault();
+}
+
+function blockBackdropScroll(event: React.SyntheticEvent) {
+  event.preventDefault();
+}
+
 export default function HomePage() {
   const navigate = useNavigate();
   const [contentLang, setContentLang] = useState<AppLanguage>("en");
@@ -92,14 +116,13 @@ export default function HomePage() {
 
   useEffect(() => {
     if (!info) return;
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+    document.documentElement.classList.add("info-modal-open");
     function onKey(event: KeyboardEvent) {
       if (event.key === "Escape") setInfo(null);
     }
     window.addEventListener("keydown", onKey);
     return () => {
-      document.body.style.overflow = previousOverflow;
+      document.documentElement.classList.remove("info-modal-open");
       window.removeEventListener("keydown", onKey);
     };
   }, [info]);
@@ -710,8 +733,10 @@ export default function HomePage() {
             className="info-modal-backdrop open"
             aria-label="Close quiz info"
             onClick={() => setInfo(null)}
+            onWheel={blockBackdropScroll}
+            onTouchMove={blockBackdropScroll}
           />
-          <div className="info-modal">
+          <div className="info-modal" onWheel={absorbInfoModalWheel}>
             <QuizInfoCard
               info={info}
               busy={busy}
