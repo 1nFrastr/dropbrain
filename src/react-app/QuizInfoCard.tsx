@@ -111,25 +111,27 @@ export default function QuizInfoCard({ info, busy = false, onClose, onFork }: Pr
             )}
           </dd>
         </div>
-        <div className="quiz-info-fact-stat">
-          <dt>Questions</dt>
-          <dd>{info.questionCount}</dd>
-        </div>
-        <div className="quiz-info-fact-stat">
-          <dt>Language</dt>
-          <dd>{contentLanguageLabel(info.language)}</dd>
-        </div>
-        {info.createdAt != null && (
-          <div className="quiz-info-fact-wide">
-            <dt>Saved</dt>
-            <dd>
-              {new Date(info.createdAt).toLocaleString(undefined, {
-                dateStyle: "medium",
-                timeStyle: "short",
-              })}
-            </dd>
+        <div className="quiz-info-meta">
+          <div className="quiz-info-meta-item">
+            <dt>Questions</dt>
+            <dd>{info.questionCount}</dd>
           </div>
-        )}
+          <div className="quiz-info-meta-item">
+            <dt>Language</dt>
+            <dd>{contentLanguageLabel(info.language)}</dd>
+          </div>
+          {info.createdAt != null && (
+            <div className="quiz-info-meta-item">
+              <dt>Saved</dt>
+              <dd>
+                {new Date(info.createdAt).toLocaleString(undefined, {
+                  dateStyle: "medium",
+                  timeStyle: "short",
+                })}
+              </dd>
+            </div>
+          )}
+        </div>
         {info.truncated ? (
           <div className="quiz-info-fact-wide">
             <dt>Extract</dt>
