@@ -725,6 +725,12 @@ html.info-modal-open body {
   overscroll-behavior: none;
 }
 
+html.chat-sidebar-open,
+html.chat-sidebar-open body {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
 .info-modal-backdrop {
   position: fixed;
   inset: 0;
@@ -1228,6 +1234,8 @@ button.history-more.ghost.icon-btn {
 .chat-backdrop.open {
   opacity: 1;
   pointer-events: auto;
+  overscroll-behavior: none;
+  touch-action: none;
 }
 
 .chat-sidebar {
@@ -1242,7 +1250,9 @@ button.history-more.ghost.icon-btn {
   width: min(640px, calc(100% - 2rem));
   height: min(82vh, 760px);
   max-height: min(88vh, 760px);
+  min-width: 0;
   overflow: hidden;
+  overscroll-behavior: contain;
   background: var(--sidebar);
   border: 1px solid var(--accent-border);
   border-bottom: 0;
@@ -1321,8 +1331,10 @@ button.history-more.ghost.icon-btn {
 
 .chat-messages {
   flex: 1;
+  min-height: 0;
   overflow-y: auto;
   overflow-anchor: none;
+  overscroll-behavior: contain;
   padding: 0.25rem 1.25rem 1rem;
   display: flex;
   flex-direction: column;
@@ -1369,11 +1381,28 @@ button.history-more.ghost.icon-btn {
 
 .chat-bubble {
   max-width: 92%;
+  min-width: 0;
   padding: 0.75rem 0.9rem;
   border-radius: 14px;
   font-size: 0.92rem;
   line-height: 1.45;
   animation: rise 0.35s ease both;
+}
+
+.chat-bubble .chat-md {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.chat-bubble .chat-md pre {
+  max-width: 100%;
+}
+
+.chat-bubble .chat-md table {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
 }
 
 .chat-bubble.user {
@@ -1382,6 +1411,7 @@ button.history-more.ghost.icon-btn {
   color: var(--on-ink);
   border-bottom-right-radius: 5px;
   white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 
 .chat-bubble.assistant {

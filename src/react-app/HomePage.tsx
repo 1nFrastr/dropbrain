@@ -51,34 +51,15 @@ import {
 } from "./historyStore";
 import QuizCountControl from "./QuizCountControl";
 import QuizInfoCard, { type QuizInfo } from "./QuizInfoCard";
+import {
+  absorbOverlayWheel,
+  blockBackdropScroll,
+  useOverlayScrollLock,
+} from "./overlayScroll";
 import { isSampleQuizId, seedSampleQuizzesForNewUser } from "./sampleQuizzes";
 
 type GenPhase = "idle" | "fetching" | "writing" | "done";
 type UrlPreview = CreateSourceResponse & { markdown: string };
-
-function canScrollY(node: HTMLElement, delta: number): boolean {
-  if (node.scrollHeight <= node.clientHeight) return false;
-  const style = getComputedStyle(node);
-  if (!/(auto|scroll|overlay)/.test(style.overflowY)) return false;
-  const { scrollTop, scrollHeight, clientHeight } = node;
-  if (delta < 0) return scrollTop > 0;
-  if (delta > 0) return scrollTop + clientHeight < scrollHeight - 1;
-  return false;
-}
-
-function absorbInfoModalWheel(event: React.WheelEvent<HTMLDivElement>) {
-  const modal = event.currentTarget;
-  let node = event.target instanceof Element ? event.target : null;
-  while (node && modal.contains(node)) {
-    if (node instanceof HTMLElement && canScrollY(node, event.deltaY)) return;
-    node = node.parentElement;
-  }
-  event.preventDefault();
-}
-
-function blockBackdropScroll(event: React.SyntheticEvent) {
-  event.preventDefault();
-}
 
 export default function HomePage() {
   const navigate = useNavigate();
@@ -114,15 +95,15 @@ export default function HomePage() {
     void refreshHistory();
   }, []);
 
+  useOverlayScrollLock(Boolean(info), "info-modal-open");
+
   useEffect(() => {
     if (!info) return;
-    document.documentElement.classList.add("info-modal-open");
     function onKey(event: KeyboardEvent) {
       if (event.key === "Escape") setInfo(null);
     }
     window.addEventListener("keydown", onKey);
     return () => {
-      document.documentElement.classList.remove("info-modal-open");
       window.removeEventListener("keydown", onKey);
     };
   }, [info]);
@@ -736,7 +717,7 @@ export default function HomePage() {
             onWheel={blockBackdropScroll}
             onTouchMove={blockBackdropScroll}
           />
-          <div className="info-modal" onWheel={absorbInfoModalWheel}>
+          <div className="info-modal" onWheel={absorbOverlayWheel}>
             <QuizInfoCard
               info={info}
               busy={busy}

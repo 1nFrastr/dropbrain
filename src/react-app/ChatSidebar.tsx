@@ -9,6 +9,11 @@ import {
   shouldSendOnEnter,
 } from "./chatComposer";
 import { copyText, shouldCopyOnPointerDown } from "./copyText";
+import {
+  absorbOverlayWheel,
+  blockBackdropScroll,
+  useOverlayScrollLock,
+} from "./overlayScroll";
 import { stabilizeStreamingMarkdown } from "./streamMarkdown";
 
 export type ChatStreamFn = (
@@ -102,16 +107,15 @@ export default function ChatSidebar({
     pinToBottom(el);
   }, [open, messages, sending, streamingText]);
 
+  useOverlayScrollLock(open, "chat-sidebar-open");
+
   useEffect(() => {
     if (!open) return;
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
     function onKey(e: KeyboardEvent) {
       if (e.key === "Escape") onClose();
     }
     window.addEventListener("keydown", onKey);
     return () => {
-      document.body.style.overflow = previousOverflow;
       window.removeEventListener("keydown", onKey);
     };
   }, [open, onClose]);
@@ -244,11 +248,14 @@ export default function ChatSidebar({
         aria-label="Close chat"
         tabIndex={open ? 0 : -1}
         onClick={onClose}
+        onWheel={blockBackdropScroll}
+        onTouchMove={blockBackdropScroll}
       />
       <aside
         className={`chat-sidebar${open ? " open" : ""}`}
         aria-hidden={!open}
         aria-label={ariaLabel}
+        onWheel={absorbOverlayWheel}
       >
         <header className="chat-header">
           <div>
